@@ -10,7 +10,6 @@ import com.beijing.angle.rx_coroutine.base.BaseFragment
 import com.beijing.angle.rx_coroutine.base.BaseViewModel
 import com.beijing.angle.rx_coroutine.base.EBaseViewStatus
 import com.beijing.angle.rx_coroutine.ext.showToast
-import com.blankj.utilcode.util.ToastUtils
 import com.google.gson.JsonSyntaxException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.launch
@@ -280,6 +279,37 @@ inline fun <T> VmLiveData<T>.vmObserverLoading(
 
 
 @MainThread
+inline fun <T> VmLiveData<T>.vmObserverLoading(
+    activity: BaseActivity<*>, loadingTxt: String?,crossinline onSuccess: ((T) -> Unit)
+) {
+    observe(activity) {
+        when (it) {
+            is VmState.Loading -> {
+                activity.setBaseViewStatus(EBaseViewStatus.LOADING)
+                activity.showUploadLayout(loadingTxt)
+
+            }
+
+            is VmState.Success -> {
+                it.data?.let {
+                    onSuccess(it)
+                    activity.showSuccessLayout()
+                } ?: activity.showErrorLayout("无数据")
+            }
+
+            is VmState.Error -> {
+                activity.setBaseViewStatus(EBaseViewStatus.ERROR)
+                activity.showErrorLayout(it.error.errorMsg)
+            }
+
+            VmState.TokenFailure -> BaseApp.instance.startLoginActivity()
+        }
+    }
+}
+
+
+
+@MainThread
 inline fun <T> VmLiveData<T>.vmObserverMain(
     activity: BaseActivity<*>, loadingTxt: String?, crossinline onSuccess: ((T) -> Unit)
 ) {
@@ -425,6 +455,39 @@ inline fun <T> VmLiveData<T>.vmObserverLoading(
     }
 }
 
+/**
+ * 带loading的网络请求
+ * 第一个参数继承自BaseFragment
+ * 第二个参数 是否toast提示错误
+ * 第三个参数 成功回调
+ */
+@MainThread
+inline fun <T> VmLiveData<T>.vmObserverLoading(
+    fragment: BaseFragment<*>, loadingTxt: String?,crossinline onSuccess: ((T) -> Unit)
+) {
+    observe(fragment) {
+        when (it) {
+            is VmState.Loading -> {
+                fragment.setBaseViewStatus(EBaseViewStatus.LOADING)
+                fragment.showUploadLayout(loadingTxt)
+            }
+
+            is VmState.Success -> {
+                it.data?.let {
+                    onSuccess(it)
+                } ?: fragment.showErrorLayout("无数据")
+
+            }
+
+            is VmState.Error -> {
+                fragment.setBaseViewStatus(EBaseViewStatus.ERROR)
+                fragment.showErrorLayout(it.error.errorMsg)
+            }
+
+            VmState.TokenFailure -> BaseApp.instance.startLoginActivity()
+        }
+    }
+}
 
 /**
  * 带loading的网络请求
@@ -466,6 +529,47 @@ inline fun <T> VmLiveData<T>.vmObserverLoading(
     }
 }
 
+
+/**
+ * 带loading的网络请求
+ * 第一个参数继承自BaseFragment
+ * 第二个参数 是否toast提示错误
+ * 第三个参数 成功回调
+ * 第四个参数 不论成功还是失败都会回调
+ */
+@MainThread
+inline fun <T> VmLiveData<T>.vmObserverLoading(
+    fragment: BaseFragment<*>,
+    loadingTxt: String?,
+    crossinline onSuccess: ((T) -> Unit),
+    crossinline onComplete: (() -> Unit) = {}
+) {
+    observe(fragment) {
+        when (it) {
+            is VmState.Loading -> {
+                fragment.setBaseViewStatus(EBaseViewStatus.LOADING)
+                fragment.showUploadLayout(loadingTxt)
+            }
+
+            is VmState.Success -> {
+                it.data?.let {
+                    onSuccess(it)
+                    fragment.showSuccessLayout()
+                    onComplete()
+                } ?: fragment.showErrorLayout("无数据")
+
+            }
+
+            is VmState.Error -> {
+                fragment.setBaseViewStatus(EBaseViewStatus.ERROR)
+                fragment.showErrorLayout(it.error.errorMsg)
+                onComplete()
+            }
+
+            VmState.TokenFailure -> BaseApp.instance.startLoginActivity()
+        }
+    }
+}
 
 /**
  * 不带loading的网络请求

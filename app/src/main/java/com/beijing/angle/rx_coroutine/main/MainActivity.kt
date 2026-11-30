@@ -7,6 +7,7 @@ import com.beijing.angle.rx_coroutine.base.BaseActivity
 import com.beijing.angle.rx_coroutine.databinding.ActivityMainBinding
 import com.beijing.angle.rx_coroutine.ext.click
 import com.beijing.angle.rx_coroutine.model.BaseModel
+import com.beijing.angle.rx_coroutine.network.vmObserverLoading
 import com.beijing.angle.rx_coroutine.network.vmObserverMain
 
 
@@ -34,7 +35,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     override fun initListener() {
 
         binding.mBtClick.click {
-//            baseModel.getLatestOne()
+            baseModel.getLatestOne()
         }
     }
 
@@ -43,7 +44,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
 
     override fun initData() {
-        baseModel.latestOneBean.vmObserverMain(this, onSuccess = {
+        baseModel.latestOneBean.vmObserverLoading  (this,"...", onSuccess = {
         })
     }
 
